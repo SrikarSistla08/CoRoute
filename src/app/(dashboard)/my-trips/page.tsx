@@ -8,12 +8,13 @@ import { firestore } from '@/lib/firebase'
 import { useAuth } from '@/hooks/useAuth'
 import { useTrips } from '@/hooks/useTrips'
 import { Trip } from '@/types/trip'
+import { Car, Plus, ArrowRight } from 'lucide-react'
 
 const STATUS_COLORS: Record<string, string> = {
   open: 'bg-emerald-50 text-emerald-700',
   full: 'bg-amber-50 text-amber-700',
   in_progress: 'bg-blue-50 text-blue-700',
-  completed: 'bg-slate-100 text-slate-600',
+  completed: 'bg-slate-100 text-slate-500',
   cancelled: 'bg-red-50 text-red-700'
 }
 
@@ -45,33 +46,36 @@ export default function MyTripsPage() {
 
   if (authLoading || !user) {
     return (
-      <main className="mx-auto max-w-6xl px-6 py-16">
-        <p className="text-sm text-slate-500">Loading…</p>
+      <main className="page-container py-16">
+        <div className="flex items-center justify-center py-20">
+          <Car size={20} className="animate-pulse text-slate-300" />
+        </div>
       </main>
     )
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-16 sm:px-8 lg:px-12">
+    <main className="page-container py-8 sm:py-12">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-semibold text-slate-900">My trips</h1>
-          <Link
-            href="/post-trip"
-            className="rounded-2xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500"
-          >
-            + Post trip
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">My trips</h1>
+            <p className="text-sm text-slate-500">Manage your posted rides.</p>
+          </div>
+          <Link href="/post-trip" className="btn-primary gap-2">
+            <Plus size={16} />
+            Post trip
           </Link>
         </div>
 
-        {loading && <p className="text-sm text-slate-500">Loading trips…</p>}
+        {loading && <div className="flex items-center justify-center py-16"><p className="text-sm text-slate-400 animate-pulse">Loading trips…</p></div>}
         {!loading && sorted.length === 0 && (
-          <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-            <p className="text-slate-600">You haven&apos;t posted any trips yet.</p>
-            <Link
-              href="/post-trip"
-              className="mt-4 inline-block rounded-2xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-500"
-            >
+          <div className="card p-12 text-center">
+            <Car size={40} className="mx-auto text-surface-300" />
+            <p className="mt-4 font-medium text-slate-600">No trips posted yet</p>
+            <p className="mt-1 text-sm text-slate-500">Your posted trips will appear here.</p>
+            <Link href="/post-trip" className="btn-primary mt-6 gap-2">
+              <Plus size={16} />
               Post your first trip
             </Link>
           </div>
@@ -79,40 +83,31 @@ export default function MyTripsPage() {
 
         <div className="space-y-4">
           {sorted.map((trip) => (
-            <div
-              key={trip.id}
-              className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
-            >
+            <div key={trip.id} className="card p-5 sm:p-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h2 className="text-lg font-semibold text-slate-900">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h2 className="text-lg font-bold text-slate-900">
                       {trip.originCity} → {trip.destinationCity}
                     </h2>
-                    <span
-                      className={`rounded-full px-3 py-0.5 text-xs font-semibold capitalize ${STATUS_COLORS[trip.status] ?? STATUS_COLORS.open}`}
-                    >
+                    <span className={`badge ${STATUS_COLORS[trip.status] ?? ''}`}>
                       {trip.status}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1.5 text-sm text-slate-500">
                     {new Date(trip.departureTime).toLocaleString('en-US', {
-                      weekday: 'short',
-                      month: 'short',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit'
+                      weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
                     })}
                     {' · '}
                     {trip.seatsAvailable - trip.seatsBooked} seats left · ${trip.pricePerSeat}/seat
                   </p>
-                  <p className="mt-1 text-sm text-slate-500">{trip.meetingPointName}</p>
+                  <p className="mt-0.5 text-sm text-slate-500">{trip.meetingPointName}</p>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex shrink-0 flex-wrap gap-2">
                   <Link
                     href={`/my-trips/${trip.id}`}
-                    className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-300"
+                    className="btn-secondary !px-4 !py-2 text-xs"
                   >
                     Manage
                   </Link>
@@ -120,7 +115,7 @@ export default function MyTripsPage() {
                     <button
                       onClick={() => updateStatus(trip.id, 'completed')}
                       disabled={actionLoading === trip.id}
-                      className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500 disabled:opacity-60"
+                      className="btn-primary !px-4 !py-2 text-xs"
                     >
                       Mark completed
                     </button>
@@ -130,16 +125,14 @@ export default function MyTripsPage() {
                       <button
                         onClick={() => updateStatus(trip.id, 'in_progress')}
                         disabled={actionLoading === trip.id}
-                        className="rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-60"
+                        className="btn-primary !px-4 !py-2 text-xs"
                       >
                         Start trip
                       </button>
                       <button
-                        onClick={() => {
-                          if (confirm('Cancel this trip?')) updateStatus(trip.id, 'cancelled')
-                        }}
+                        onClick={() => { if (confirm('Cancel this trip?')) updateStatus(trip.id, 'cancelled') }}
                         disabled={actionLoading === trip.id}
-                        className="rounded-xl border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:border-red-300 disabled:opacity-60"
+                        className="inline-flex items-center justify-center rounded-2xl border border-red-200 px-4 py-2 text-xs font-semibold text-red-600 transition hover:border-red-300 disabled:opacity-50"
                       >
                         Cancel
                       </button>

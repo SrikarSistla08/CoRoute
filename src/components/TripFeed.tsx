@@ -3,6 +3,7 @@
 import TripCard from './TripCard'
 import { useTrips } from '@/hooks/useTrips'
 import { isConfigured } from '@/lib/firebase'
+import { Car } from 'lucide-react'
 
 export default function TripFeed() {
   const { trips, loading } = useTrips()
@@ -43,23 +44,27 @@ export default function TripFeed() {
   const show = trips && trips.length ? trips : !isConfigured ? sample : []
 
   return (
-    <div className="mx-auto max-w-6xl px-6 sm:px-8 lg:px-12">
-      <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-slate-900">Recent trips</h2>
-          <div className="text-sm text-slate-500">Quick feed of recently posted rides</div>
-        </div>
-
-        <div className="mt-6 space-y-4">
-          {loading && <div className="text-sm text-slate-600">Loading latest trips…</div>}
-          {!loading && show.length === 0 && <div className="text-sm text-slate-600">No trips yet — be the first to post one.</div>}
-
-          <div className="grid gap-4 md:grid-cols-2 mt-2">
-            {show.map((t: any) => (
-              <TripCard key={t.id} trip={t} />
-            ))}
+    <div>
+      {loading && (
+        <div className="flex items-center justify-center py-12">
+          <div className="flex items-center gap-3 text-slate-400">
+            <Car size={20} className="animate-pulse" />
+            <span className="text-sm">Loading trips…</span>
           </div>
         </div>
+      )}
+      {!loading && show.length === 0 && (
+        <div className="card p-12 text-center">
+          <Car size={40} className="mx-auto text-surface-300" />
+          <p className="mt-4 font-medium text-slate-600">No trips yet</p>
+          <p className="mt-1 text-sm text-slate-500">Be the first to post one!</p>
+        </div>
+      )}
+
+      <div className="grid gap-5 md:grid-cols-2">
+        {show.map((t: any) => (
+          <TripCard key={t.id} trip={t} />
+        ))}
       </div>
     </div>
   )

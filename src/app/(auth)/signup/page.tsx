@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth'
 import { doc, setDoc } from 'firebase/firestore'
 import { auth, firestore } from '@/lib/firebase'
+import { UserPlus } from 'lucide-react'
 
 const signupSchema = z.object({
   displayName: z.string().min(2, 'Name must be at least 2 characters'),
@@ -58,71 +59,85 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md px-6 py-16 sm:px-8">
-      <div className="rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">
-        <h1 className="text-3xl font-semibold text-slate-900">Create account</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Already have an account?{' '}
-          <Link href="/login" className="text-indigo-600 hover:underline">
-            Log in
-          </Link>
-        </p>
+    <main className="flex min-h-[calc(100vh-73px)] items-center justify-center px-4 py-16">
+      <div className="w-full max-w-sm">
+        <div className="card p-8">
+          <div className="text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+              <UserPlus size={24} />
+            </div>
+            <h1 className="mt-4 text-2xl font-bold text-slate-900">Create account</h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Already have an account?{' '}
+              <Link href="/login" className="font-medium text-brand-600 hover:text-brand-500">
+                Log in
+              </Link>
+            </p>
+          </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5">
-          <label className="block text-sm font-medium text-slate-700">
-            Full name
-            <input
-              type="text"
-              {...register('displayName')}
-              className="mt-1.5 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            />
-            {errors.displayName && <p className="mt-1 text-xs text-red-600">{errors.displayName.message}</p>}
-          </label>
+          <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5">
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-slate-700">Full name</label>
+              <input
+                type="text"
+                {...register('displayName')}
+                className="input-field"
+                placeholder="Sarah Johnson"
+              />
+              {errors.displayName && <p className="mt-1 text-xs text-red-500">{errors.displayName.message}</p>}
+            </div>
 
-          <label className="block text-sm font-medium text-slate-700">
-            Email address
-            <input
-              type="email"
-              {...register('email')}
-              className="mt-1.5 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            />
-            {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
-          </label>
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-slate-700">Email</label>
+              <input
+                type="email"
+                {...register('email')}
+                className="input-field"
+                placeholder="you@example.com"
+              />
+              {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email.message}</p>}
+            </div>
 
-          <label className="block text-sm font-medium text-slate-700">
-            Phone <span className="font-normal text-slate-400">(optional)</span>
-            <input
-              type="tel"
-              {...register('phone')}
-              placeholder="+1-615-555-0000"
-              className="mt-1.5 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            />
-          </label>
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                Phone <span className="font-normal text-slate-400">(optional)</span>
+              </label>
+              <input
+                type="tel"
+                {...register('phone')}
+                className="input-field"
+                placeholder="+1-615-555-0000"
+              />
+            </div>
 
-          <label className="block text-sm font-medium text-slate-700">
-            Password
-            <input
-              type="password"
-              {...register('password')}
-              className="mt-1.5 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            />
-            {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
-          </label>
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-slate-700">Password</label>
+              <input
+                type="password"
+                {...register('password')}
+                className="input-field"
+                placeholder="At least 6 characters"
+              />
+              {errors.password && <p className="mt-1 text-xs text-red-500">{errors.password.message}</p>}
+            </div>
 
-          {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+            {error && (
+              <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">{error}</p>
+            )}
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full rounded-2xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60"
-          >
-            {isSubmitting ? 'Creating account…' : 'Create account'}
-          </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="btn-primary w-full"
+            >
+              {isSubmitting ? 'Creating account…' : 'Create account'}
+            </button>
 
-          <p className="text-center text-xs text-slate-500">
-            By signing up you agree to our terms of service and privacy policy.
-          </p>
-        </form>
+            <p className="text-center text-xs text-slate-400">
+              By signing up you agree to our terms of service and privacy policy.
+            </p>
+          </form>
+        </div>
       </div>
     </main>
   )

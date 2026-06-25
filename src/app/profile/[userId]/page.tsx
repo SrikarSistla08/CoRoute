@@ -7,6 +7,7 @@ import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firesto
 import { firestore } from '@/lib/firebase'
 import { UserProfile } from '@/types/user'
 import { Review } from '@/types/review'
+import { Shield, Star, Car, User, ArrowLeft } from 'lucide-react'
 
 interface ProfilePageProps {
   params: { userId: string }
@@ -46,8 +47,8 @@ export default function ProfilePage({ params }: ProfilePageProps) {
 
   if (loading) {
     return (
-      <main className="mx-auto max-w-5xl px-6 py-16">
-        <p className="text-sm text-slate-500">Loading profile…</p>
+      <main className="page-container py-16">
+        <p className="text-sm text-slate-400 animate-pulse">Loading profile…</p>
       </main>
     )
   }
@@ -58,23 +59,29 @@ export default function ProfilePage({ params }: ProfilePageProps) {
   const passengerReviews = reviews.filter((r) => r.reviewType === 'driver_to_passenger')
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-16 sm:px-8 lg:px-12">
+    <main className="page-container py-8 sm:py-12">
+      <Link href="/search" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-700 mb-6">
+        <ArrowLeft size={16} />
+        Back to search
+      </Link>
+
       <div className="space-y-6">
-        <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+        <section className="card p-6 sm:p-8">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-3xl font-bold text-indigo-700">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-brand-100 text-3xl font-bold text-brand-700">
               {profile.displayName?.[0] ?? '?'}
             </div>
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-2xl font-semibold text-slate-900">{profile.displayName}</h1>
+                <h1 className="text-2xl font-bold text-slate-900">{profile.displayName}</h1>
                 {profile.idVerified && (
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-700">
-                    ✓ ID Verified
+                  <span className="badge bg-emerald-50 text-emerald-700">
+                    <Shield size={14} />
+                    ID Verified
                   </span>
                 )}
               </div>
-              {profile.bio && <p className="mt-2 text-slate-600">{profile.bio}</p>}
+              {profile.bio && <p className="mt-2 text-slate-600 leading-relaxed">{profile.bio}</p>}
               {(profile.university || profile.employer) && (
                 <p className="mt-1 text-sm text-slate-500">
                   {[profile.university, profile.employer].filter(Boolean).join(' · ')}
@@ -83,28 +90,22 @@ export default function ProfilePage({ params }: ProfilePageProps) {
             </div>
           </div>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-4">
-            <Stat label="Trips as driver" value={profile.totalTripsAsDriver} />
-            <Stat label="Rides as passenger" value={profile.totalTripsAsPassenger} />
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <Stat icon={Car} label="Trips as driver" value={profile.totalTripsAsDriver} />
+            <Stat icon={User} label="Rides as passenger" value={profile.totalTripsAsPassenger} />
             {profile.ratingCountAsDriver > 0 && (
-              <Stat
-                label={`Driver rating (${profile.ratingCountAsDriver})`}
-                value={`★ ${profile.averageDriverRating.toFixed(1)}`}
-              />
+              <Stat icon={Star} label={`Driver rating (${profile.ratingCountAsDriver})`} value={`${profile.averageDriverRating.toFixed(1)}`} />
             )}
             {profile.ratingCountAsPassenger > 0 && (
-              <Stat
-                label={`Passenger rating (${profile.ratingCountAsPassenger})`}
-                value={`★ ${profile.averagePassengerRating.toFixed(1)}`}
-              />
+              <Stat icon={Star} label={`Passenger rating (${profile.ratingCountAsPassenger})`} value={`${profile.averagePassengerRating.toFixed(1)}`} />
             )}
           </div>
         </section>
 
         {driverReviews.length > 0 && (
-          <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="font-semibold text-slate-900">Reviews as driver</h2>
-            <div className="mt-4 space-y-4">
+          <section className="card p-6">
+            <h2 className="font-bold text-slate-900">Reviews as driver</h2>
+            <div className="mt-4 space-y-3">
               {driverReviews.map((r) => (
                 <ReviewCard key={r.id} review={r} reviewerName={reviewerNames[r.reviewerId]} />
               ))}
@@ -113,9 +114,9 @@ export default function ProfilePage({ params }: ProfilePageProps) {
         )}
 
         {passengerReviews.length > 0 && (
-          <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="font-semibold text-slate-900">Reviews as passenger</h2>
-            <div className="mt-4 space-y-4">
+          <section className="card p-6">
+            <h2 className="font-bold text-slate-900">Reviews as passenger</h2>
+            <div className="mt-4 space-y-3">
               {passengerReviews.map((r) => (
                 <ReviewCard key={r.id} review={r} reviewerName={reviewerNames[r.reviewerId]} />
               ))}
@@ -124,7 +125,7 @@ export default function ProfilePage({ params }: ProfilePageProps) {
         )}
 
         <div className="text-center">
-          <Link href="/search" className="text-sm text-indigo-600 hover:underline">
+          <Link href="/search" className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-500">
             Search rides →
           </Link>
         </div>
@@ -133,26 +134,34 @@ export default function ProfilePage({ params }: ProfilePageProps) {
   )
 }
 
-function Stat({ label, value }: { label: string; value: string | number }) {
+function Stat({ icon: Icon, label, value }: { icon: any; label: string; value: string | number }) {
   return (
-    <div className="rounded-2xl bg-slate-50 px-4 py-4">
-      <p className="text-2xl font-semibold text-slate-900">{value}</p>
-      <p className="mt-1 text-xs text-slate-500">{label}</p>
+    <div className="rounded-2xl bg-surface-50 px-4 py-4">
+      <div className="flex items-center gap-2">
+        <Icon size={16} className="text-brand-600" />
+        <span>
+          <p className="text-2xl font-bold text-slate-900">{value}</p>
+          <p className="text-xs text-slate-500">{label}</p>
+        </span>
+      </div>
     </div>
   )
 }
 
 function ReviewCard({ review, reviewerName }: { review: Review; reviewerName?: string }) {
   return (
-    <div className="rounded-2xl border border-slate-100 p-4">
+    <div className="rounded-2xl border border-surface-100 p-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-slate-800">{reviewerName ?? 'Anonymous'}</p>
-        <span className="text-sm text-amber-500">{'★'.repeat(Math.round(review.rating))} {review.rating.toFixed(1)}</span>
+        <p className="text-sm font-semibold text-slate-800">{reviewerName ?? 'Anonymous'}</p>
+        <span className="inline-flex items-center gap-1 text-sm font-medium text-amber-600">
+          <Star size={14} className="fill-amber-400 text-amber-400" />
+          {review.rating.toFixed(1)}
+        </span>
       </div>
       {review.reviewText && (
-        <p className="mt-2 text-sm text-slate-600">{review.reviewText}</p>
+        <p className="mt-2 text-sm text-slate-600 leading-relaxed">{review.reviewText}</p>
       )}
-      <p className="mt-1 text-xs text-slate-400">
+      <p className="mt-2 text-xs text-slate-400">
         {new Date(review.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
       </p>
     </div>

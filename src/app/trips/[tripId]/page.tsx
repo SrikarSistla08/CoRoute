@@ -8,6 +8,7 @@ import { firestore } from '@/lib/firebase'
 import { Trip } from '@/types/trip'
 import { UserProfile } from '@/types/user'
 import BookingSection from '@/components/BookingSection'
+import { MapPin, Clock, Users, Calendar, Car, Shield, ArrowLeft } from 'lucide-react'
 
 interface TripDetailPageProps {
   params: { tripId: string }
@@ -42,8 +43,8 @@ export default function TripDetailPage({ params }: TripDetailPageProps) {
 
   if (loading) {
     return (
-      <main className="mx-auto max-w-6xl px-6 py-16">
-        <p className="text-sm text-slate-500">Loading trip…</p>
+      <main className="page-container py-16">
+        <p className="text-sm text-slate-400 animate-pulse">Loading trip…</p>
       </main>
     )
   }
@@ -60,79 +61,74 @@ export default function TripDetailPage({ params }: TripDetailPageProps) {
 
   const seatsLeft = trip.seatsAvailable - trip.seatsBooked
 
-  const statusColors: Record<string, string> = {
-    open: 'bg-emerald-50 text-emerald-700',
-    full: 'bg-amber-50 text-amber-700',
-    completed: 'bg-slate-100 text-slate-600',
-    cancelled: 'bg-red-50 text-red-700',
-    in_progress: 'bg-blue-50 text-blue-700'
-  }
-
   return (
-    <main className="mx-auto max-w-6xl px-6 py-16 sm:px-8 lg:px-12">
-      <div className="rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">
-        <div className="space-y-6">
+    <main className="page-container py-8 sm:py-12">
+      <Link href="/search" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-700 mb-6">
+        <ArrowLeft size={16} />
+        Back to search
+      </Link>
+
+      <div className="card p-0 overflow-hidden">
+        <div className="bg-gradient-to-r from-brand-700 to-brand-500 px-8 py-8 sm:px-10">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm uppercase tracking-widest text-slate-500">{trip.dayOfWeek}</p>
-              <h1 className="mt-1 text-3xl font-semibold text-slate-900">
+              <p className="text-sm font-medium text-brand-200 uppercase tracking-widest">{trip.dayOfWeek}</p>
+              <h1 className="mt-1 text-3xl font-bold text-white sm:text-4xl">
                 {trip.originCity} → {trip.destinationCity}
               </h1>
             </div>
-            <span
-              className={`inline-flex rounded-full px-4 py-1.5 text-sm font-semibold capitalize ${statusColors[trip.status] ?? statusColors.open}`}
-            >
-              {trip.status}
-            </span>
+            <StatusBadge status={trip.status} />
           </div>
+        </div>
 
-          <div className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
-            <div className="space-y-4">
-              <div className="rounded-3xl border border-slate-100 p-6">
-                <h2 className="font-semibold text-slate-900">Trip details</h2>
-                <dl className="mt-4 space-y-2 text-sm">
-                  <Row label="Departure" value={departureStr} />
-                  <Row label="Meeting point" value={`${trip.meetingPointName}, ${trip.meetingPointAddress}`} />
-                  <Row label="Seats available" value={`${seatsLeft} of ${trip.seatsAvailable}`} />
-                  <Row label="Price per seat" value={`$${trip.pricePerSeat}`} />
-                  <Row label="Luggage" value={trip.allowLargeLuggage ? 'Large luggage OK' : 'Small bags only'} />
-                  <Row label="Pets" value={trip.allowPets ? 'Pets welcome' : 'No pets'} />
+        <div className="p-6 sm:p-10">
+          <div className="grid gap-8 lg:grid-cols-[1.3fr_0.7fr]">
+            <div className="space-y-6">
+              <div className="card p-6">
+                <h2 className="font-bold text-slate-900">Trip details</h2>
+                <div className="mt-5 space-y-4">
+                  <DetailRow icon={Calendar} label="Departure" value={departureStr} />
+                  <DetailRow icon={MapPin} label="Meeting point" value={`${trip.meetingPointName}, ${trip.meetingPointAddress}`} />
+                  <DetailRow icon={Users} label="Seats" value={`${seatsLeft} of ${trip.seatsAvailable} available`} />
+                  <DetailRow icon={Clock} label="Luggage" value={trip.allowLargeLuggage ? 'Large luggage OK' : 'Small bags only'} />
+                  <DetailRow icon={Clock} label="Pets" value={trip.allowPets ? 'Pets welcome' : 'No pets'} />
                   {(trip.carMake || trip.carColor) && (
-                    <Row label="Car" value={[trip.carColor, trip.carMake].filter(Boolean).join(' ')} />
+                    <DetailRow icon={Car} label="Car" value={[trip.carColor, trip.carMake].filter(Boolean).join(' ')} />
                   )}
-                </dl>
+                </div>
                 {trip.description && (
-                  <p className="mt-4 text-sm leading-7 text-slate-600">{trip.description}</p>
+                  <p className="mt-5 border-t border-surface-100 pt-5 text-sm leading-relaxed text-slate-600">{trip.description}</p>
                 )}
               </div>
 
               {driver && (
-                <div className="rounded-3xl border border-slate-100 p-6">
-                  <h2 className="font-semibold text-slate-900">Driver</h2>
+                <div className="card p-6">
+                  <h2 className="font-bold text-slate-900">Driver</h2>
                   <div className="mt-4 flex items-center gap-4">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-lg font-semibold text-indigo-700">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-xl font-bold text-brand-700">
                       {driver.displayName?.[0] ?? '?'}
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="font-medium text-slate-900">{driver.displayName}</p>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-semibold text-slate-900">{driver.displayName}</p>
                         {driver.idVerified && (
-                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
-                            ✓ Verified
+                          <span className="badge bg-emerald-50 text-emerald-700">
+                            <Shield size={12} />
+                            Verified
                           </span>
                         )}
                       </div>
                       {driver.ratingCountAsDriver > 0 && (
-                        <p className="text-sm text-slate-500">
-                          ★ {driver.averageDriverRating.toFixed(1)} · {driver.ratingCountAsDriver} trips
+                        <p className="mt-0.5 text-sm text-slate-500">
+                          ★ {driver.averageDriverRating.toFixed(1)} · {driver.ratingCountAsDriver} trip{driver.ratingCountAsDriver !== 1 ? 's' : ''}
                         </p>
                       )}
+                      {driver.bio && <p className="mt-2 text-sm text-slate-600">{driver.bio}</p>}
                     </div>
                   </div>
-                  {driver.bio && <p className="mt-3 text-sm text-slate-600">{driver.bio}</p>}
                   <Link
                     href={`/profile/${driver.uid}`}
-                    className="mt-3 inline-block text-sm text-indigo-600 hover:underline"
+                    className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-500"
                   >
                     View full profile →
                   </Link>
@@ -141,10 +137,12 @@ export default function TripDetailPage({ params }: TripDetailPageProps) {
             </div>
 
             <div>
-              <div className="sticky top-24 rounded-3xl border border-slate-200 p-6 shadow-sm">
-                <p className="text-xs uppercase tracking-widest text-slate-500">Book this ride</p>
-                <p className="mt-3 text-3xl font-bold text-slate-900">${trip.pricePerSeat}</p>
-                <p className="text-sm text-slate-500">per seat</p>
+              <div className="card p-6 sticky top-24">
+                <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">Book this ride</p>
+                <div className="mt-3 flex items-baseline gap-1">
+                  <span className="text-4xl font-bold text-slate-900">${trip.pricePerSeat}</span>
+                  <span className="text-sm text-slate-500">per seat</span>
+                </div>
                 <div className="mt-6">
                   {trip.status === 'open' && seatsLeft > 0 ? (
                     <BookingSection
@@ -153,9 +151,11 @@ export default function TripDetailPage({ params }: TripDetailPageProps) {
                       driverId={trip.driverId}
                     />
                   ) : (
-                    <p className="rounded-2xl bg-slate-100 px-4 py-3 text-center text-sm font-medium text-slate-600">
-                      {trip.status === 'full' || seatsLeft === 0 ? 'Trip is full' : 'Not available'}
-                    </p>
+                    <div className="rounded-2xl bg-surface-100 px-4 py-4 text-center">
+                      <p className="text-sm font-medium text-slate-600">
+                        {trip.status === 'full' || seatsLeft === 0 ? 'Trip is full' : 'Not available'}
+                      </p>
+                    </div>
                   )}
                 </div>
               </div>
@@ -167,11 +167,31 @@ export default function TripDetailPage({ params }: TripDetailPageProps) {
   )
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function StatusBadge({ status }: { status: string }) {
+  const colors: Record<string, string> = {
+    open: 'bg-emerald-400/20 text-emerald-100',
+    full: 'bg-amber-400/20 text-amber-100',
+    completed: 'bg-white/10 text-white/70',
+    cancelled: 'bg-red-400/20 text-red-100',
+    in_progress: 'bg-blue-400/20 text-blue-100'
+  }
   return (
-    <div className="flex gap-4">
-      <dt className="w-32 shrink-0 text-slate-500">{label}</dt>
-      <dd className="text-slate-800">{value}</dd>
+    <span className={`badge ${colors[status] ?? colors.open} backdrop-blur-sm`}>
+      {status}
+    </span>
+  )
+}
+
+function DetailRow({ icon: Icon, label, value }: { icon: any; label: string; value: string }) {
+  return (
+    <div className="flex items-start gap-3">
+      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-surface-100 text-slate-500">
+        <Icon size={16} />
+      </div>
+      <div>
+        <p className="text-xs text-slate-500">{label}</p>
+        <p className="text-sm font-medium text-slate-800">{value}</p>
+      </div>
     </div>
   )
 }

@@ -9,6 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { stripePromise } from '@/lib/stripe'
 import { firestore, auth, isConfigured } from '@/lib/firebase'
+import { Shield, ArrowLeft } from 'lucide-react'
 
 type Step = 'idle' | 'emergency_contact' | 'payment' | 'done'
 
@@ -50,7 +51,6 @@ export default function BookingSection({ tripId, pricePerSeat, driverId }: Props
       })
       const json = await res.json()
       if (!res.ok || !json.clientSecret) {
-        // Stripe not configured — fall back to free booking (dev/demo mode)
         await createBooking(data, null)
         setStep('done')
         return
@@ -91,10 +91,12 @@ export default function BookingSection({ tripId, pricePerSeat, driverId }: Props
 
   if (step === 'done') {
     return (
-      <div className="rounded-2xl bg-emerald-50 p-4 text-center">
-        <p className="text-2xl">✓</p>
-        <p className="mt-2 font-semibold text-emerald-800">Booking requested!</p>
-        <p className="mt-1 text-sm text-emerald-700">Waiting for driver confirmation.</p>
+      <div className="rounded-2xl bg-emerald-50 p-5 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 text-2xl font-bold">
+          ✓
+        </div>
+        <p className="mt-3 font-bold text-emerald-800">Booking requested!</p>
+        <p className="mt-1 text-sm text-emerald-600">Waiting for driver confirmation.</p>
       </div>
     )
   }
@@ -102,10 +104,10 @@ export default function BookingSection({ tripId, pricePerSeat, driverId }: Props
   if (step === 'idle') {
     return (
       <div className="space-y-2">
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">{error}</p>}
         <button
           onClick={handleStart}
-          className="w-full rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-500"
+          className="btn-primary w-full text-base"
         >
           Book now — ${pricePerSeat}
         </button>
@@ -155,55 +157,48 @@ function ECForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      <p className="text-sm font-semibold text-slate-800">Emergency contact</p>
-      <p className="text-xs text-slate-500">Required for your safety during the trip.</p>
+      <div className="flex items-center gap-3">
+        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+          <Shield size={16} />
+        </div>
+        <div>
+          <p className="text-sm font-bold text-slate-800">Emergency contact</p>
+          <p className="text-xs text-slate-500">Required for your safety.</p>
+        </div>
+      </div>
 
-      <label className="block text-xs font-medium text-slate-700">
-        Contact name
-        <input
-          {...register('name')}
-          type="text"
-          className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-indigo-400"
-        />
-        {errors.name && <p className="mt-0.5 text-xs text-red-600">{errors.name.message}</p>}
-      </label>
+      <div>
+        <label className="mb-1 block text-xs font-medium text-slate-700">Contact name</label>
+        <input {...register('name')} type="text" className="input-field" />
+        {errors.name && <p className="mt-0.5 text-xs text-red-500">{errors.name.message}</p>}
+      </div>
 
-      <label className="block text-xs font-medium text-slate-700">
-        Phone
-        <input
-          {...register('phone')}
-          type="tel"
-          className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-indigo-400"
-        />
-        {errors.phone && <p className="mt-0.5 text-xs text-red-600">{errors.phone.message}</p>}
-      </label>
+      <div>
+        <label className="mb-1 block text-xs font-medium text-slate-700">Phone</label>
+        <input {...register('phone')} type="tel" className="input-field" />
+        {errors.phone && <p className="mt-0.5 text-xs text-red-500">{errors.phone.message}</p>}
+      </div>
 
-      <label className="block text-xs font-medium text-slate-700">
-        Relationship
-        <select
-          {...register('relationship')}
-          className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-indigo-400"
-        >
+      <div>
+        <label className="mb-1 block text-xs font-medium text-slate-700">Relationship</label>
+        <select {...register('relationship')} className="input-field">
           <option value="">Select…</option>
           <option value="family">Family</option>
           <option value="spouse">Spouse / Partner</option>
           <option value="friend">Friend</option>
           <option value="colleague">Colleague</option>
         </select>
-        {errors.relationship && <p className="mt-0.5 text-xs text-red-600">{errors.relationship.message}</p>}
-      </label>
+        {errors.relationship && <p className="mt-0.5 text-xs text-red-500">{errors.relationship.message}</p>}
+      </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600">{error}</p>}
 
       <div className="flex gap-2">
-        <button type="button" onClick={onBack} className="flex-1 rounded-xl border border-slate-200 py-2.5 text-sm font-medium text-slate-700">
+        <button type="button" onClick={onBack} className="btn-secondary flex-1">
+          <ArrowLeft size={16} />
           Back
         </button>
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="flex-1 rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-60"
-        >
+        <button type="submit" disabled={isSubmitting} className="btn-primary flex-1">
           {isSubmitting ? 'Loading…' : 'Continue →'}
         </button>
       </div>
@@ -256,17 +251,18 @@ function PaymentForm({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm font-semibold text-slate-800">Payment details</p>
+      <p className="text-sm font-bold text-slate-800">Payment details</p>
       <PaymentElement />
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600">{error}</p>}
       <div className="flex gap-2">
-        <button type="button" onClick={onBack} className="flex-1 rounded-xl border border-slate-200 py-2.5 text-sm font-medium text-slate-700">
+        <button type="button" onClick={onBack} className="btn-secondary flex-1">
+          <ArrowLeft size={16} />
           Back
         </button>
         <button
           onClick={handlePay}
           disabled={submitting || !stripe}
-          className="flex-1 rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-60"
+          className="btn-primary flex-1"
         >
           {submitting ? 'Processing…' : 'Pay & book'}
         </button>

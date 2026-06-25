@@ -9,6 +9,8 @@ import { doc, updateDoc } from 'firebase/firestore'
 import { firestore } from '@/lib/firebase'
 import { useAuth } from '@/hooks/useAuth'
 import { useUser } from '@/hooks/useUser'
+import { Phone, ArrowLeft } from 'lucide-react'
+import Link from 'next/link'
 
 const schema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -49,64 +51,60 @@ export default function EmergencyContactPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md px-6 py-16 sm:px-8">
-      <div className="rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">
-        <h1 className="text-2xl font-semibold text-slate-900">Emergency contact</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Who should be contacted in case of an emergency during a trip?
-        </p>
+    <main className="page-container py-8 sm:py-12">
+      <div className="mx-auto max-w-sm">
+        <Link href="/settings" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-700 mb-6">
+          <ArrowLeft size={16} />
+          Back to settings
+        </Link>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5">
-          <label className="block text-sm font-medium text-slate-700">
-            Full name
-            <input
-              type="text"
-              {...register('name')}
-              className="mt-1.5 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            />
-            {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name.message}</p>}
-          </label>
-
-          <label className="block text-sm font-medium text-slate-700">
-            Phone number
-            <input
-              type="tel"
-              {...register('phone')}
-              placeholder="+1-205-555-0000"
-              className="mt-1.5 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            />
-            {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone.message}</p>}
-          </label>
-
-          <label className="block text-sm font-medium text-slate-700">
-            Relationship
-            <select
-              {...register('relationship')}
-              className="mt-1.5 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            >
-              <option value="">Select…</option>
-              <option value="family">Family</option>
-              <option value="spouse">Spouse / Partner</option>
-              <option value="friend">Friend</option>
-              <option value="colleague">Colleague</option>
-            </select>
-            {errors.relationship && <p className="mt-1 text-xs text-red-600">{errors.relationship.message}</p>}
-          </label>
-
-          {isSubmitSuccessful && (
-            <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-              Emergency contact saved.
+        <div className="card p-6 sm:p-8">
+          <div className="text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+              <Phone size={24} />
+            </div>
+            <h1 className="mt-4 text-xl font-bold text-slate-900">Emergency contact</h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Who should we contact in case of an emergency?
             </p>
-          )}
+          </div>
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full rounded-2xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60"
-          >
-            {isSubmitting ? 'Saving…' : 'Save contact'}
-          </button>
-        </form>
+          <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5">
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-slate-700">Full name</label>
+              <input type="text" {...register('name')} className="input-field" />
+              {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name.message}</p>}
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-slate-700">Phone number</label>
+              <input type="tel" {...register('phone')} className="input-field" placeholder="+1-205-555-0000" />
+              {errors.phone && <p className="mt-1 text-xs text-red-500">{errors.phone.message}</p>}
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-slate-700">Relationship</label>
+              <select {...register('relationship')} className="input-field">
+                <option value="">Select…</option>
+                <option value="family">Family</option>
+                <option value="spouse">Spouse / Partner</option>
+                <option value="friend">Friend</option>
+                <option value="colleague">Colleague</option>
+              </select>
+              {errors.relationship && <p className="mt-1 text-xs text-red-500">{errors.relationship.message}</p>}
+            </div>
+
+            {isSubmitSuccessful && (
+              <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+                Emergency contact saved.
+              </p>
+            )}
+
+            <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
+              {isSubmitting ? 'Saving…' : 'Save contact'}
+            </button>
+          </form>
+        </div>
       </div>
     </main>
   )

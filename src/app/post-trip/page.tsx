@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { addDoc, collection } from 'firebase/firestore'
 import { auth, firestore } from '@/lib/firebase'
 import { useRouter } from 'next/navigation'
+import { Plus, MapPin, Calendar, Users, DollarSign, Car } from 'lucide-react'
 
 const tripSchema = z.object({
   originCity: z.string().min(1, 'Origin city is required'),
@@ -99,158 +100,148 @@ export default function PostTripPage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-16 sm:px-8 lg:px-12">
-      <div className="rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">
-        <h1 className="text-3xl font-semibold text-slate-900">Post a Trip</h1>
-        <p className="mt-3 text-slate-600">Create a new ride from Nashville to Birmingham or another corridor.</p>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-10 space-y-8">
-          <section className="grid gap-6 sm:grid-cols-2">
-            <label className="space-y-2 text-sm font-medium text-slate-700">
-              Origin city
-              <input
-                type="text"
-                {...register('originCity')}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              />
-              {errors.originCity && <p className="text-xs text-red-600">{errors.originCity.message}</p>}
-            </label>
-
-            <label className="space-y-2 text-sm font-medium text-slate-700">
-              Origin state
-              <input
-                type="text"
-                {...register('originState')}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              />
-              {errors.originState && <p className="text-xs text-red-600">{errors.originState.message}</p>}
-            </label>
-          </section>
-
-          <section className="grid gap-6 sm:grid-cols-2">
-            <label className="space-y-2 text-sm font-medium text-slate-700">
-              Destination city
-              <input
-                type="text"
-                {...register('destinationCity')}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              />
-              {errors.destinationCity && <p className="text-xs text-red-600">{errors.destinationCity.message}</p>}
-            </label>
-
-            <label className="space-y-2 text-sm font-medium text-slate-700">
-              Destination state
-              <input
-                type="text"
-                {...register('destinationState')}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              />
-              {errors.destinationState && <p className="text-xs text-red-600">{errors.destinationState.message}</p>}
-            </label>
-          </section>
-
-          <section className="grid gap-6 sm:grid-cols-2">
-            <label className="space-y-2 text-sm font-medium text-slate-700">
-              Meeting point name
-              <input
-                type="text"
-                {...register('meetingPointName')}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              />
-              {errors.meetingPointName && <p className="text-xs text-red-600">{errors.meetingPointName.message}</p>}
-            </label>
-
-            <label className="space-y-2 text-sm font-medium text-slate-700">
-              Meeting point address
-              <input
-                type="text"
-                {...register('meetingPointAddress')}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              />
-              {errors.meetingPointAddress && <p className="text-xs text-red-600">{errors.meetingPointAddress.message}</p>}
-            </label>
-          </section>
-
-          <section className="grid gap-6 sm:grid-cols-2">
-            <label className="space-y-2 text-sm font-medium text-slate-700">
-              Departure date & time
-              <input
-                type="datetime-local"
-                {...register('departureTime')}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              />
-              {errors.departureTime && <p className="text-xs text-red-600">{errors.departureTime.message}</p>}
-            </label>
-
-            <label className="space-y-2 text-sm font-medium text-slate-700">
-              Seats available
-              <input
-                type="number"
-                {...register('seatsAvailable', { valueAsNumber: true })}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              />
-              {errors.seatsAvailable && <p className="text-xs text-red-600">{errors.seatsAvailable.message}</p>}
-            </label>
-          </section>
-
-          <section className="grid gap-6 sm:grid-cols-2">
-            <label className="space-y-2 text-sm font-medium text-slate-700">
-              Price per seat (USD)
-              <input
-                type="number"
-                step="0.01"
-                {...register('pricePerSeat', { valueAsNumber: true })}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              />
-              {errors.pricePerSeat && <p className="text-xs text-red-600">{errors.pricePerSeat.message}</p>}
-            </label>
-
-            <label className="space-y-2 text-sm font-medium text-slate-700">
-              Description
-              <textarea
-                rows={4}
-                {...register('description')}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              />
-            </label>
-          </section>
-
-          <section className="grid gap-6 sm:grid-cols-3">
-            <label className="space-y-2 text-sm font-medium text-slate-700">
-              Car make
-              <input type="text" {...register('carMake')} className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
-            </label>
-            <label className="space-y-2 text-sm font-medium text-slate-700">
-              Car color
-              <input type="text" {...register('carColor')} className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
-            </label>
-            <label className="space-y-2 text-sm font-medium text-slate-700">
-              License plate
-              <input type="text" {...register('carPlate')} className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
-            </label>
-          </section>
-
-          <section className="grid gap-6 sm:grid-cols-2">
-            <label className="inline-flex items-center gap-3 text-sm font-medium text-slate-700">
-              <input type="checkbox" {...register('allowPets')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              Allow pets
-            </label>
-            <label className="inline-flex items-center gap-3 text-sm font-medium text-slate-700">
-              <input type="checkbox" {...register('allowLargeLuggage')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" defaultChecked />
-              Allow large luggage
-            </label>
-          </section>
-
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="inline-flex items-center justify-center rounded-2xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-400"
-            >
-              {isSubmitting ? 'Posting...' : 'Post Trip'}
-            </button>
+    <main className="page-container py-8 sm:py-12">
+      <div className="mx-auto max-w-3xl">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+            <Plus size={20} />
           </div>
-        </form>
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">Post a Trip</h1>
+            <p className="text-sm text-slate-500">Create a new ride and find passengers along your route.</p>
+          </div>
+        </div>
+
+        <div className="card p-6 sm:p-10">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+            <fieldset>
+              <legend className="flex items-center gap-2 text-sm font-bold text-slate-800 mb-4">
+                <MapPin size={16} className="text-brand-600" />
+                Route
+              </legend>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Origin city</label>
+                  <input type="text" {...register('originCity')} className="input-field" />
+                  {errors.originCity && <p className="mt-1 text-xs text-red-500">{errors.originCity.message}</p>}
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">State</label>
+                  <input type="text" {...register('originState')} className="input-field" />
+                  {errors.originState && <p className="mt-1 text-xs text-red-500">{errors.originState.message}</p>}
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Destination city</label>
+                  <input type="text" {...register('destinationCity')} className="input-field" />
+                  {errors.destinationCity && <p className="mt-1 text-xs text-red-500">{errors.destinationCity.message}</p>}
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">State</label>
+                  <input type="text" {...register('destinationState')} className="input-field" />
+                  {errors.destinationState && <p className="mt-1 text-xs text-red-500">{errors.destinationState.message}</p>}
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend className="flex items-center gap-2 text-sm font-bold text-slate-800 mb-4">
+                <MapPin size={16} className="text-brand-600" />
+                Meeting point
+              </legend>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Location name</label>
+                  <input type="text" {...register('meetingPointName')} className="input-field" placeholder="Walmart, Starbucks, etc." />
+                  {errors.meetingPointName && <p className="mt-1 text-xs text-red-500">{errors.meetingPointName.message}</p>}
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Address</label>
+                  <input type="text" {...register('meetingPointAddress')} className="input-field" />
+                  {errors.meetingPointAddress && <p className="mt-1 text-xs text-red-500">{errors.meetingPointAddress.message}</p>}
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend className="flex items-center gap-2 text-sm font-bold text-slate-800 mb-4">
+                <Calendar size={16} className="text-brand-600" />
+                Schedule & pricing
+              </legend>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Departure</label>
+                  <input type="datetime-local" {...register('departureTime')} className="input-field" />
+                  {errors.departureTime && <p className="mt-1 text-xs text-red-500">{errors.departureTime.message}</p>}
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Seats</label>
+                  <input type="number" {...register('seatsAvailable', { valueAsNumber: true })} className="input-field" />
+                  {errors.seatsAvailable && <p className="mt-1 text-xs text-red-500">{errors.seatsAvailable.message}</p>}
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Price per seat</label>
+                  <input type="number" step="0.01" {...register('pricePerSeat', { valueAsNumber: true })} className="input-field" />
+                  {errors.pricePerSeat && <p className="mt-1 text-xs text-red-500">{errors.pricePerSeat.message}</p>}
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend className="flex items-center gap-2 text-sm font-bold text-slate-800 mb-4">
+                <Car size={16} className="text-brand-600" />
+                Car details <span className="font-normal text-slate-400">(optional)</span>
+              </legend>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Make</label>
+                  <input type="text" {...register('carMake')} className="input-field" placeholder="Honda" />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Color</label>
+                  <input type="text" {...register('carColor')} className="input-field" placeholder="Silver" />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">License plate</label>
+                  <input type="text" {...register('carPlate')} className="input-field" />
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend className="flex items-center gap-2 text-sm font-bold text-slate-800 mb-4">
+                <Users size={16} className="text-brand-600" />
+                Preferences
+              </legend>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="flex items-center gap-3 rounded-2xl border border-surface-200 px-4 py-3 cursor-pointer hover:bg-surface-50">
+                  <input type="checkbox" {...register('allowPets')} className="h-4 w-4 rounded border-surface-300 text-brand-600 focus:ring-brand-500" />
+                  <span className="text-sm font-medium text-slate-700">Allow pets</span>
+                </label>
+                <label className="flex items-center gap-3 rounded-2xl border border-surface-200 px-4 py-3 cursor-pointer hover:bg-surface-50">
+                  <input type="checkbox" {...register('allowLargeLuggage')} className="h-4 w-4 rounded border-surface-300 text-brand-600 focus:ring-brand-500" defaultChecked />
+                  <span className="text-sm font-medium text-slate-700">Allow large luggage</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <label className="mb-1.5 block text-sm font-medium text-slate-700">Description <span className="font-normal text-slate-400">(optional)</span></label>
+              <textarea
+                rows={3}
+                {...register('description')}
+                className="input-field"
+                placeholder="Tell passengers about your trip…"
+              />
+            </fieldset>
+
+            <div className="flex justify-end border-t border-surface-200 pt-6">
+              <button type="submit" disabled={isSubmitting} className="btn-primary gap-2">
+                <Plus size={16} />
+                {isSubmitting ? 'Posting…' : 'Post Trip'}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </main>
   )
