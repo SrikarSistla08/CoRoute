@@ -62,7 +62,7 @@ export default function FeedPost({ post }: Props) {
             alt="Trip photo"
             width={800}
             height={500}
-            className="h-64 w-full object-cover sm:h-80"
+            className="h-64 w-full object-cover transition-transform duration-500 hover:scale-105 sm:h-80"
           />
         </div>
       )}
