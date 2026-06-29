@@ -143,7 +143,7 @@ function HeroSection() {
 
         <div className="mt-16 grid grid-cols-1 gap-4 sm:grid-cols-4">
           <div className="col-span-2 overflow-hidden rounded-3xl sm:col-span-2">
-            <Image src="/2.jpg" alt="Road trip" width={800} height={400} className="h-56 w-full object-cover transition duration-500 hover:scale-105" priority />
+            <Image src="/2.JPG" alt="Road trip" width={800} height={400} className="h-56 w-full object-cover transition duration-500 hover:scale-105" priority />
           </div>
           <div className="overflow-hidden rounded-3xl">
             <Image src="/1.jpeg" alt="Car" width={400} height={200} className="h-56 w-full object-cover transition duration-500 hover:scale-105" />

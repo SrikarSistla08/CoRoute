@@ -1,7 +1,7 @@
 const HOUR = 1000 * 60 * 60
 const now = Date.now()
 
-export const SAMPLE_IMAGES = ['/1.jpeg', '/2.JPG', '/3.JPG', '/4.JPG']
+export const SAMPLE_IMAGES = ['/1.jpeg', '/2.JPG', '/3.JPG', '/4.jpg']
 
 export const sampleTrips = [
   {
@@ -338,7 +338,7 @@ export const sampleFeedPosts: FeedPost[] = [
     userInitial: 'S',
     userColor: 'bg-rose-100 text-rose-700',
     type: 'trip_photo',
-    photoUrl: '/2.jpg',
+    photoUrl: '/2.JPG',
     text: 'Weekend trip to Birmingham was incredible! Got to ride with Marcus, who was the friendliest driver. Music was great, car was spotless. Already booked my return ride.',
     route: 'Nashville → Birmingham',
     likes: 47,
